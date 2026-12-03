@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape-X | Test</title>
+
+    <style>
+        body {
+            background: #101827;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        h1 {
+            color: #00e5ff;
+            font-size: 45px;
+        }
+
+        button {
+            background: #00e5ff;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>ESCAPE-X</h1>
+    <p>Das System wurde erfolgreich gestartet.</p>
+
+    <button onclick="test()">System testen</button>
+
+    <p id="result"></p>
+
+    <script>
+        function test() {
+            document.getElementById("result").innerText =
+                "JavaScript funktioniert! Test erfolgreich.";
+        }
+    </script>
+
+</body>
+</html>
