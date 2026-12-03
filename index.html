@@ -2,49 +2,204 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Escape-X | Test</title>
-
-    <style>
-        body {
-            background: #101827;
-            color: white;
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding: 80px 20px;
-        }
-
-        h1 {
-            color: #00e5ff;
-            font-size: 45px;
-        }
-
-        button {
-            background: #00e5ff;
-            border: none;
-            padding: 15px 30px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 18px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <title>ESCAPE-X | Physik-Mission</title>
+  <style>
+    :root {
+      --bg: #0b1020; --panel: #131c32; --panel2: #192541; --text: #edf4ff;
+      --muted: #9eacc8; --cyan: #54e6f2; --green: #76e0ad; --red: #ff8291;
+      --line: rgba(167,190,230,.18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      background: radial-gradient(ellipse at 50% -10%, #1b3760 0, transparent 48%), var(--bg);
+    }
+    .wrap { width: min(940px, calc(100% - 32px)); margin: 0 auto; padding: 38px 0 64px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:30px; }
+    .brand { letter-spacing:.22em; font-weight:900; color:var(--cyan); font-size:.9rem; }
+    .tag { color:var(--muted); font-size:.8rem; border:1px solid var(--line); padding:7px 11px; border-radius:99px; }
+    .hero { margin-bottom:25px; }
+    .eyebrow { color:var(--green); font-size:.76rem; letter-spacing:.16em; font-weight:800; text-transform:uppercase; }
+    h1 { font-size:clamp(2.2rem, 7vw, 4.2rem); line-height:1; margin:12px 0; letter-spacing:-.05em; }
+    h1 span { color:var(--cyan); }
+    .intro { color:var(--muted); max-width:650px; line-height:1.65; }
+    .status { display:grid; grid-template-columns:1fr auto; gap:14px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px 18px; margin:25px 0; }
+    .bar { height:8px; background:#273451; border-radius:20px; overflow:hidden; margin-top:10px; }
+    .fill { height:100%; width:0%; background:linear-gradient(90deg,var(--cyan),var(--green)); transition:width .3s; }
+    .count { color:var(--cyan); font-weight:800; white-space:nowrap; }
+    .grid { display:grid; grid-template-columns:repeat(5,1fr); gap:9px; margin-bottom:18px; }
+    .step { border:1px solid var(--line); background:var(--panel); color:var(--muted); border-radius:12px; padding:12px 8px; cursor:pointer; text-align:center; }
+    .step strong { display:block; font-size:1.05rem; color:var(--text); }
+    .step small { font-size:.7rem; }
+    .step.active { border-color:var(--cyan); background:#172d47; }
+    .step.done { border-color:rgba(118,224,173,.5); color:var(--green); }
+    .card { background:linear-gradient(145deg,rgba(25,37,65,.98),rgba(17,26,47,.98)); border:1px solid var(--line); border-radius:22px; padding:clamp(20px,4vw,34px); box-shadow:0 18px 60px rgba(0,0,0,.22); }
+    .cardtop { display:flex; justify-content:space-between; gap:12px; align-items:center; color:var(--muted); font-size:.8rem; }
+    .topic { color:var(--cyan); border:1px solid rgba(84,230,242,.3); border-radius:99px; padding:6px 10px; }
+    h2 { font-size:clamp(1.45rem,4vw,2rem); margin:22px 0 10px; }
+    .question { color:#d5e0f5; line-height:1.65; font-size:1.05rem; max-width:720px; }
+    .visual { display:flex; align-items:center; justify-content:center; min-height:100px; margin:20px 0; border:1px dashed var(--line); border-radius:14px; color:var(--cyan); font-size:2rem; letter-spacing:.08em; background:rgba(5,12,26,.25); }
+    .choices { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:20px 0; }
+    .choice { background:#202e4c; border:1px solid var(--line); color:var(--text); border-radius:12px; padding:14px; cursor:pointer; text-align:left; font:inherit; }
+    .choice:hover { border-color:var(--cyan); }
+    .choice:disabled { cursor:default; opacity:.75; }
+    .feedback { min-height:28px; font-weight:700; margin:12px 0; }
+    .feedback.good { color:var(--green); } .feedback.bad { color:var(--red); }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+    button.primary, button.secondary { border:0; border-radius:11px; padding:12px 17px; font:inherit; font-weight:800; cursor:pointer; }
+    .primary { background:var(--cyan); color:#071321; }
+    .primary:disabled { opacity:.4; cursor:not-allowed; }
+    .secondary { background:transparent; color:var(--muted); border:1px solid var(--line)!important; }
+    .note { color:var(--muted); font-size:.82rem; line-height:1.6; margin-top:24px; }
+    .complete { display:none; text-align:center; padding:24px 0 10px; }
+    .complete h2 { color:var(--green); font-size:2.2rem; }
+    footer { text-align:center; color:#687895; font-size:.75rem; margin-top:28px; }
+    @media(max-width:600px) {
+      .grid { grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
+      .step { padding:10px 3px; } .step small { display:none; }
+      .choices { grid-template-columns:1fr; }
+      header { align-items:flex-start; flex-direction:column; }
+      .status { grid-template-columns:1fr; }
+    }
+  </style>
 </head>
 <body>
+  <main class="wrap">
+    <header>
+      <div class="brand">◈ ESCAPE-X</div>
+      <div class="tag">PHYSIK-MISSION · DEMO</div>
+    </header>
 
-    <h1>ESCAPE-X</h1>
-    <p>Das System wurde erfolgreich gestartet.</p>
+    <section class="hero">
+      <div class="eyebrow">Systemzugriff erforderlich</div>
+      <h1>Knack die <span>5 Rätsel.</span></h1>
+      <p class="intro">Das Laborsystem ist gesperrt. Löse die fünf Physikfragen, um den Zugang wiederherzustellen. Dies ist eine Beispielversion – eure eigenen Stationen und Rätsel könnt ihr später einsetzen.</p>
+    </section>
 
-    <button onclick="test()">System testen</button>
+    <section class="status" aria-label="Spielfortschritt">
+      <div>
+        <strong>Mission-Fortschritt</strong>
+        <div class="bar"><div class="fill" id="progress"></div></div>
+      </div>
+      <div class="count" id="counter">0 / 5 gelöst</div>
+    </section>
 
-    <p id="result"></p>
+    <nav class="grid" id="steps" aria-label="Rätsel auswählen"></nav>
 
-    <script>
-        function test() {
-            document.getElementById("result").innerText =
-                "JavaScript funktioniert! Test erfolgreich.";
-        }
-    </script>
+    <section class="card" id="game">
+      <div class="cardtop"><span id="number">RÄTSEL 01 / 05</span><span class="topic" id="topic">Mechanik</span></div>
+      <h2 id="title">Der rollende Wagen</h2>
+      <p class="question" id="question"></p>
+      <div class="visual" id="visual" aria-hidden="true">➜ ◉━━━━━━</div>
+      <div class="choices" id="choices"></div>
+      <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+      <div class="actions">
+        <button class="primary" id="next" disabled>Weiter zum nächsten Rätsel →</button>
+        <button class="secondary" id="reset">Neu starten</button>
+      </div>
+    </section>
 
+    <section class="complete" id="complete">
+      <div class="eyebrow">Mission abgeschlossen</div>
+      <h2>System wiederhergestellt!</h2>
+      <p>Ihr habt alle fünf Beispielrätsel gelöst. Jetzt könnt ihr die Demo durch eure eigenen Stationen ersetzen.</p>
+      <button class="primary" id="again">Noch einmal spielen</button>
+    </section>
+
+    <p class="note">Hinweis: Die Rätsel in dieser Demo behandeln einfache Physik-Grundlagen. Die Inhalte sind Platzhalter und können später passend zu euren selbst geplanten Stationen geändert werden.</p>
+    <footer>ESCAPE-X · Schulprojekt-Demo · Läuft lokal im Browser</footer>
+  </main>
+
+  <script>
+    const puzzles = [
+      { topic:"Mechanik", title:"Der rollende Wagen", visual:"🚗  →  →  →", question:"Ein Wagen legt in 4 Sekunden eine Strecke von 20 Metern zurück. Wie groß ist seine durchschnittliche Geschwindigkeit?", answers:["5 m/s","16 m/s","24 m/s","80 m/s"], correct:0, explanation:"Geschwindigkeit = Strecke ÷ Zeit = 20 m ÷ 4 s = 5 m/s." },
+      { topic:"Elektrizität", title:"Der geschlossene Stromkreis", visual:"🔋 ─── 💡", question:"Was muss bei einem einfachen Stromkreis zutreffen, damit eine Lampe leuchtet?", answers:["Der Stromkreis muss geschlossen sein.","Es darf kein Kabel angeschlossen sein.","Die Batterie muss umgedreht werden.","Der Schalter muss offen sein."], correct:0, explanation:"Nur in einem geschlossenen Stromkreis kann dauerhaft elektrischer Strom fließen." },
+      { topic:"Optik", title:"Das Spiegelrätsel", visual:"☀️  ↘  │  ↗", question:"Ein Lichtstrahl trifft auf einen ebenen Spiegel. Wie groß ist der Reflexionswinkel im Vergleich zum Einfallswinkel (jeweils zum Lot gemessen)?", answers:["Genauso groß","Doppelt so groß","Immer 90°","Immer 0°"], correct:0, explanation:"Nach dem Reflexionsgesetz ist der Reflexionswinkel gleich dem Einfallswinkel." },
+      { topic:"Kräfte", title:"Die Gewichtskraft", visual:"📦  ↓  🌍", question:"Welche Aussage beschreibt die Gewichtskraft richtig?", answers:["Sie wirkt aufgrund der Anziehung eines Himmelskörpers.","Sie ist dasselbe wie das Volumen.","Sie wirkt nur im Wasser.","Sie wird in Metern gemessen."], correct:0, explanation:"Die Gewichtskraft entsteht durch Gravitation und wird in Newton (N) gemessen." },
+      { topic:"Energie", title:"Die Energieumwandlung", visual:"🔌  →  💡", question:"Welche Energieumwandlung findet hauptsächlich in einer eingeschalteten Lampe statt?", answers:["Elektrische Energie wird in Licht und Wärme umgewandelt.","Wärme wird vollständig zu Masse.","Schall wird zu elektrischer Energie.","Licht wird zu Bewegung."], correct:0, explanation:"Eine Lampe wandelt elektrische Energie vor allem in Licht und Wärme um." }
+    ];
+
+    let current = 0;
+    const solved = new Set();
+    const steps = document.getElementById("steps");
+    const choices = document.getElementById("choices");
+    const feedback = document.getElementById("feedback");
+    const next = document.getElementById("next");
+
+    function renderSteps() {
+      steps.innerHTML = "";
+      puzzles.forEach((p, i) => {
+        const b = document.createElement("button");
+        b.className = "step" + (i === current ? " active" : "") + (solved.has(i) ? " done" : "");
+        b.innerHTML = `<strong>${solved.has(i) ? "✓" : String(i+1).padStart(2,"0")}</strong><small>${solved.has(i) ? "Gelöst" : "Offen"}</small>`;
+        b.setAttribute("aria-label", `Rätsel ${i+1}${solved.has(i) ? ", gelöst" : ""}`);
+        b.addEventListener("click", () => { current = i; render(); });
+        steps.appendChild(b);
+      });
+      document.getElementById("counter").textContent = `${solved.size} / 5 gelöst`;
+      document.getElementById("progress").style.width = `${solved.size * 20}%`;
+    }
+
+    function render() {
+      const p = puzzles[current];
+      document.getElementById("number").textContent = `RÄTSEL ${String(current+1).padStart(2,"0")} / 05`;
+      document.getElementById("topic").textContent = p.topic;
+      document.getElementById("title").textContent = p.title;
+      document.getElementById("question").textContent = p.question;
+      document.getElementById("visual").textContent = p.visual;
+      choices.innerHTML = "";
+      feedback.textContent = solved.has(current) ? p.explanation : "";
+      feedback.className = "feedback" + (solved.has(current) ? " good" : "");
+      p.answers.forEach((answer, i) => {
+        const b = document.createElement("button");
+        b.className = "choice";
+        b.textContent = `${String.fromCharCode(65+i)} · ${answer}`;
+        b.disabled = solved.has(current);
+        b.addEventListener("click", () => check(i));
+        choices.appendChild(b);
+      });
+      next.disabled = !solved.has(current);
+      next.textContent = current === 4 ? "Mission abschließen ✓" : "Weiter zum nächsten Rätsel →";
+      renderSteps();
+    }
+
+    function check(index) {
+      const p = puzzles[current];
+      if (index === p.correct) {
+        solved.add(current);
+        feedback.textContent = "Richtig! " + p.explanation;
+        feedback.className = "feedback good";
+        [...choices.children].forEach(b => b.disabled = true);
+        next.disabled = false;
+        renderSteps();
+      } else {
+        feedback.textContent = "Noch nicht ganz. Überlege noch einmal!";
+        feedback.className = "feedback bad";
+      }
+    }
+
+    next.addEventListener("click", () => {
+      if (current < 4) { current++; render(); }
+      else {
+        document.getElementById("game").style.display = "none";
+        document.getElementById("complete").style.display = "block";
+      }
+    });
+
+    function restart() {
+      current = 0; solved.clear();
+      document.getElementById("game").style.display = "block";
+      document.getElementById("complete").style.display = "none";
+      render();
+    }
+    document.getElementById("reset").addEventListener("click", restart);
+    document.getElementById("again").addEventListener("click", restart);
+    render();
+  </script>
 </body>
 </html>
+
